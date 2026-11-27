@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=C200 Controls
+GenericName=Webcam Settings
+Comment=Adjust zoom, framing and image settings of the Anker PowerConf C200
+Exec=c200-ui
+Icon=local.C200Controls
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=webcam;camera;anker;powerconf;c200;zoom;pan;tilt;
+StartupNotify=true
+StartupWMClass=local.C200Controls

@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C200 Controls</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header>
+  <h1>PowerConf C200</h1>
+  <span class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></span>
+  <span class="spacer"></span>
+  <button class="btn" id="refreshBtn" type="button">Refresh</button>
+</header>
+
+<main>
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="col">
+    <!-- Live preview, with the pan/tilt pad and zoom buttons on top -->
+    <section class="card">
+      <div class="stage">
+        <img id="preview" alt="Live camera preview" hidden>
+        <span class="badge" id="vcamBadge" hidden>Virtual camera</span>
+        <div class="stage-msg" id="stageMsg">
+          <p id="stageText">Live preview is off.</p>
+          <button class="btn primary" id="startBtn" type="button">Start preview</button>
+        </div>
+        <div class="zoom" aria-label="Zoom">
+          <button type="button" data-zoom="1" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          <button type="button" data-zoom="-1" aria-label="Zoom out" title="Zoom out (−)">−</button>
+        </div>
+        <div class="pad" aria-label="Move view">
+          <button type="button" data-move="up" aria-label="Tilt up" title="Tilt up (↑)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button type="button" data-move="left" aria-label="Pan left" title="Pan left (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button type="button" data-move="center" aria-label="Center view" title="Center (0)"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg></button>
+          <button type="button" data-move="right" aria-label="Pan right" title="Pan right (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button type="button" data-move="down" aria-label="Tilt down" title="Tilt down (↓)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="preview-bar">
+        <button class="btn" id="stopBtn" type="button" hidden>Stop preview</button>
+        <span class="hint">Arrow keys move · + / − zoom · 0 centers</span>
+      </div>
+    </section>
+
+    <!-- Background effects and the virtual camera (js/background.js) -->
+    <section class="card" id="bgCard" hidden>
+      <h2>Background</h2>
+      <div class="rows">
+        <label class="row toggle"><span class="name">Virtual camera<span class="sub" id="vcamSub"></span></span><input type="checkbox" class="switch" role="switch" id="vcamSwitch"></label>
+        <div class="row">
+          <div class="row-head"><label id="bgModeLabel">Effect</label><span class="custom" id="bgStatus"></span></div>
+          <div class="seg seg4" role="group" aria-labelledby="bgModeLabel" id="bgModes">
+            <button type="button" data-mode="off">Off</button>
+            <button type="button" data-mode="blur">Blur</button>
+            <button type="button" data-mode="replace">Replace</button>
+            <button type="button" data-mode="remove">Remove</button>
+          </div>
+        </div>
+        <div class="row" data-for="blur">
+          <div class="row-head"><label for="bgBlur">Blur strength</label><output id="bgBlurOut" for="bgBlur"></output></div>
+          <input type="range" id="bgBlur" min="0" max="100" step="1">
+        </div>
+        <div class="row" data-for="blur">
+          <div class="row-head"><label for="bgDim">Dim background</label><output id="bgDimOut" for="bgDim"></output></div>
+          <input type="range" id="bgDim" min="0" max="100" step="1">
+        </div>
+        <div class="row" data-for="replace">
+          <div class="row-head"><label>Image</label></div>
+          <div class="thumbs" id="bgImages"></div>
+        </div>
+        <div class="row inline" data-for="remove"><label for="bgColor">Background color</label><input type="color" id="bgColor"></div>
+        <div class="row inline">
+          <label for="bgQuality">Quality</label>
+          <select id="bgQuality">
+            <option value="fast">Fast</option>
+            <option value="balanced">Balanced</option>
+            <option value="best">Best</option>
+          </select>
+        </div>
+      </div>
+      <p class="note" id="bgNote"></p>
+    </section>
+
+    <!-- Camera control cards: js/controls.js fills in the rows -->
+    <section class="card" data-group="framing" hidden><h2>Framing</h2><div class="rows"></div></section>
+  </div>
+
+  <div class="col">
+    <section class="card" data-group="image" hidden><h2>Image</h2><div class="rows"></div></section>
+    <section class="card" data-group="exposure" hidden><h2>Exposure &amp; color</h2><div class="rows"></div></section>
+    <section class="card" data-group="focus" hidden><h2>Focus</h2><div class="rows"></div></section>
+    <section class="card" data-group="other" hidden><h2>Other</h2><div class="rows"></div><p class="note" id="unsupported" hidden></p></section>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
