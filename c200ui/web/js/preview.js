@@ -2,7 +2,7 @@
 // The live preview: an <img> showing the server's MJPEG stream. That's the camera itself, or the
 // virtual camera's output while background effects run.
 
-import { $, api } from './util.js';
+import { $, api, apiUrl } from './util.js';
 
 const image = $('#preview');
 const message = $('#stageMsg');
@@ -19,7 +19,7 @@ export function startPreview() {
   endPreview();
   previewOn = true;
   showMessage('Starting preview…');
-  image.src = '/api/preview.mjpg?t=' + Date.now();
+  image.src = apiUrl('/api/preview.mjpg?t=' + Date.now());
   // Not every browser engine fires `load` for multipart images, so watch for the first frame instead.
   firstFrameTimer = setInterval(() => {
     if (!previewOn || !image.naturalWidth) return;

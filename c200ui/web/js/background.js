@@ -2,7 +2,7 @@
 // The Background card: the virtual camera switch, the effect and its settings, and the
 // replacement images. Changes show right away and are sent to the server one request at a time.
 
-import { $, api, el, toast } from './util.js';
+import { $, api, apiUrl, el, toast } from './util.js';
 import { state } from './controls.js';
 import { isPreviewOn, startPreview } from './preview.js';
 
@@ -64,7 +64,7 @@ async function poll() {
 async function uploadImage(file) {
   if (!file) return;
   try {
-    const response = await fetch('/api/background/upload', {
+    const response = await fetch(apiUrl('/api/background/upload'), {
       method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: file,
     });
     const data = await response.json().catch(() => ({}));
@@ -145,7 +145,7 @@ function renderImages(images, selected) {
     const tiles = images.map(image => el('button', {
       type: 'button', class: 'thumb', title: image.label, 'data-key': image.key, 'aria-pressed': 'false',
       onclick: () => setBackground({ image: image.key }),
-    }, el('img', { src: `/api/background/image?key=${encodeURIComponent(image.key)}`, alt: image.label, loading: 'lazy' })));
+    }, el('img', { src: apiUrl(`/api/background/image?key=${encodeURIComponent(image.key)}`), alt: image.label, loading: 'lazy' })));
     const fileInput = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: '' });
     fileInput.addEventListener('change', () => {
       uploadImage(fileInput.files[0]);

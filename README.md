@@ -81,12 +81,19 @@ c200ui/
 
 - Every camera read or write runs `anker-powerconf-c200-linux-tools` as a subprocess.
   `v4l2-ctl -L` supplies control ranges and the "inactive" state of automatic controls.
-- The window and the browser both show the same page from the local server: a random port for
-  the window, 8765 in browser mode. Without GTK 4/WebKitGTK, or with `--browser`, it opens in the default browser.
+- The window and the browser both show the same page from the local server, on a random port.
+  Without GTK 4/WebKitGTK, or with `--browser`, it opens in the default browser.
 - The preview is `gst-launch-1.0 v4l2src ! image/jpeg ! multipartmux`, shown as an MJPEG image.
-- The server only listens on localhost, checks the `Host` and `Origin` headers, and only accepts
-  JSON requests and binary image uploads, which browsers won't send from other websites without permission.
-  So web pages can't send it commands. The API is listed at the top of `c200ui/server.py`.
+- The server only listens on localhost and protects the camera in two ways:
+  - Every `/api` request needs a random token (256 bits) that the server makes at each start and
+    passes only to the page, in the URL the window or browser opens. Other local processes, other
+    users on the same computer and sandboxed apps with network access can neither watch the
+    preview nor change settings.
+  - It checks the `Host` and `Origin` headers and only accepts JSON requests and binary image
+    uploads, which browsers won't send from other websites without permission. So web pages can't
+    send it commands either.
+
+  The API is listed at the top of `c200ui/server.py`.
 
 ## Running it
 
@@ -111,7 +118,8 @@ sudo apt install build-essential python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-w
    ```
 
    Options: `--device /dev/videoN` (default `/dev/video0`), `--no-preview`, `--browser`,
-   `--port N` and `--no-browser` (browser mode), and `--tool PATH` if the CLI isn't on your `PATH`.
+   `--port N` (a fixed port instead of a random one) and `--no-browser` (browser mode; prints the URL with
+   its token instead of opening it), and `--tool PATH` if the CLI isn't on your `PATH`.
 
 3. Optional: install it as a desktop app with a menu entry and icon. Run this from the repository,
    which stays where it is; the `c200-ui` command links back to it:

@@ -70,8 +70,9 @@ class PanelApp(Adw.Application):
             "c200.refresh()", -1, None, None, None, None, None))
         header.pack_end(refresh)
 
-        # ?app hides the page's own header (the window has one); ?preview starts the live preview.
-        webview.load_uri(self.server.url + ("?app=1" if self.args.no_preview else "?app=1&preview=1"))
+        # app hides the page's own header (the window has one); preview starts the live preview.
+        page = {"app": 1} if self.args.no_preview else {"app": 1, "preview": 1}
+        webview.load_uri(self.server.page_url(**page))
         self.window.present()
         webview.grab_focus()
 

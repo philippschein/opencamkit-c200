@@ -2,12 +2,18 @@
 # Copyright 2026 Philipp Schein
 """The panel's local web server: the page in web/, and a small JSON API for it.
 
-It only listens on 127.0.0.1, and checks every request before doing anything: the Host header
-must name this server (against DNS rebinding), and POST requests must come from this page and
-carry a JSON or binary body. Browsers only send those from other websites after a CORS preflight,
-which this server never answers.
+It only listens on 127.0.0.1, and checks every request before doing anything:
 
-API (all JSON unless noted):
+- Every /api route needs the random token the server makes at each start (`?token=` in the URL).
+  Only the page gets it, through the URL the window or browser opens, so other local processes,
+  other users on the same computer and sandboxed apps can neither watch the camera nor change it.
+- The Host header must name this server (against DNS rebinding).
+- POST requests must come from this page and carry a JSON or binary body. Browsers only send
+  those from other websites after a CORS preflight, which this server never answers.
+
+The page's own files (web/) need no token: they hold nothing private.
+
+API (all JSON unless noted; every route needs ?token=):
     GET  /api/ping                   identifies a running panel
     GET  /api/state                  every camera control with its value and range
     POST /api/set                    {"name", "value"}: set a control
@@ -21,8 +27,10 @@ API (all JSON unless noted):
 """
 
 import contextlib
+import hmac
 import json
 import os
+import secrets
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -61,13 +69,18 @@ class PanelServer(ThreadingHTTPServer):
     def __init__(self, port: int, camera: Camera):
         super().__init__(("127.0.0.1", port), RequestHandler)  # Raises OSError if the port is taken.
         port = self.server_address[1]
-        self.url = f"http://127.0.0.1:{port}/"
+        self.base_url = f"http://127.0.0.1:{port}/"
+        self.token = secrets.token_urlsafe(32)  # 256 random bits, new at every start
         self.allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
         self.allowed_origins = {f"http://{host}" for host in self.allowed_hosts}
         self.web_files = _web_files()
         self.camera = camera
         self.preview = CameraPreview(camera.device)
         self.background = BackgroundEffects(camera.device, self.preview)
+
+    def page_url(self, **params) -> str:
+        """The page's address with the token, plus any page parameters (app=1, preview=1)."""
+        return self.base_url + "?" + urllib.parse.urlencode({"token": self.token, **params})
 
     def release_camera(self) -> None:
         """Stop the background engine and any preview."""
@@ -101,6 +114,8 @@ class RequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._host_allowed():
             return self._send_json(403, {"error": "forbidden"})
+        if self._path.startswith("/api/") and not self._token_valid():
+            return self._send_json(403, {"error": "forbidden"})
         if self._path in self.server.web_files:
             return self._send_web_file(self.server.web_files[self._path])
         handler = self.GET_ROUTES.get(self._path)
@@ -111,7 +126,8 @@ class RequestHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         upload = self._path == self.UPLOAD_ROUTE
         expected_type = "application/octet-stream" if upload else "application/json"
-        if not (self._host_allowed() and self._origin_allowed() and self._content_type() == expected_type):
+        if not (self._host_allowed() and self._token_valid() and self._origin_allowed()
+                and self._content_type() == expected_type):
             return self._send_json(403, {"error": "forbidden"})
         length = self._content_length()
         if length is None:
@@ -225,6 +241,11 @@ class RequestHandler(BaseHTTPRequestHandler):
         # Rejects DNS-rebinding requests that reach this server under another hostname.
         return self.headers.get("Host", "") in self.server.allowed_hosts
 
+    def _token_valid(self) -> bool:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        given = query.get("token", [""])[0]
+        return hmac.compare_digest(given.encode(), self.server.token.encode())  # constant time
+
     def _origin_allowed(self) -> bool:
         origin = self.headers.get("Origin")
         return origin is None or origin in self.server.allowed_origins
@@ -254,6 +275,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")  # Keeps the token out of Referer headers.
         self.end_headers()
         self.wfile.write(data)
 

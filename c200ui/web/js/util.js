@@ -21,12 +21,21 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+// The server makes a new random token at every start and puts it in this page's URL (?token=).
+// Every /api request has to carry it; other programs on the computer don't know it.
+const TOKEN = new URLSearchParams(location.search).get('token') || '';
+
+/** An /api address with the token added, for fetch() and for <img> sources alike. */
+export function apiUrl(path) {
+  return `${path}${path.includes('?') ? '&' : '?'}token=${encodeURIComponent(TOKEN)}`;
+}
+
 /** GET `path`, or POST `body` as JSON to it. Resolves to the JSON reply; rejects with the server's error. */
 export async function api(path, body) {
   const options = body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   };
-  const response = await fetch(path, options);
+  const response = await fetch(apiUrl(path), options);
   let data = {};
   try { data = await response.json(); } catch {}
   if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
