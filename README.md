@@ -19,17 +19,17 @@ tools there.
 The plan is an open library for webcam controls on Linux and Windows (working title: OpenCamKit):
 
 - **Device descriptions as data files:** one TOML file per camera model with its USB ID, the extension
-  unit's GUID, the selectors, the payload format and the value ranges. Adding a camera won't need new code.
+  unit's GUID, the selectors, the payload format and the value ranges. Most cameras won't need new code.
 - **Backends:** on Linux, V4L2 for standard controls and the uvcvideo driver's extension-unit interface
   (`UVCIOC_CTRL_QUERY`) for vendor controls; on Windows, Media Foundation and Kernel Streaming
   (`IKsControl`). No extra drivers, admin rights or network access.
-- **Interfaces:** written in Rust, usable through a C interface and from Python (PyO3), plus a
-  command-line tool and a small desktop app that reuses this prototype's web interface and restores
-  profiles when a camera is plugged in.
-- **Adding cameras:** known commands imported from projects such as cameractrls and
-  anker-powerconf-c200-linux-tools where their licenses allow, a tool that turns USB captures of
-  vendor software into draft device files, and a test setup that replays recorded device answers, so
-  contributions can be checked without the camera.
+- **Interfaces:** written in Rust, usable through a C interface (cbindgen), plus a command-line tool
+  and a small desktop app with profiles that reuses this prototype's web interface, without its
+  local web server.
+- **Adding cameras:** known commands taken over as protocol knowledge with credit, not as code, from
+  projects such as cameractrls, meet4k and anker-powerconf-c200-linux-tools, a tool that turns USB
+  captures of vendor software into draft device files, and a test setup that replays recorded device
+  answers, so contributions can be checked without the camera.
 
 The [C200 vs. C310 experiment](#experiments) shows why the descriptions have to be per model: both
 cameras use the same extension-unit GUID and the same field-of-view payload layout, but the C200's
