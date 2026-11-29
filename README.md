@@ -4,10 +4,37 @@ A Linux desktop control panel for the **Anker PowerConf C200** webcam (USB `291a
 It gives the camera's vendor-specific settings (field of view, HDR, mirror, anti-flicker) and its
 standard UVC settings (image, exposure, white balance, focus, zoom, pan and tilt) one window with a live preview.
 
-This is a working prototype. The experiments below feed into a planned cross-device library and
-device database for vendor-specific webcam controls (working title: OpenCamKit).
+This is a working prototype. [Next](#next) describes the library it is meant to lead to.
 
 ![C200 Controls with the live preview turned off](docs/screenshot.png)
+
+## Why
+
+For many webcams, the vendor's control app exists only for Windows and macOS. The C200 works on Linux
+as a standard UVC camera, but its vendor features, such as the field-of-view presets and HDR, need extra
+tools there.
+
+## Next
+
+The plan is an open library for webcam controls on Linux and Windows (working title: OpenCamKit):
+
+- **Device descriptions as data files:** one TOML file per camera model with its USB ID, the extension
+  unit's GUID, the selectors, the payload format and the value ranges. Adding a camera won't need new code.
+- **Backends:** on Linux, V4L2 for standard controls and the uvcvideo driver's extension-unit interface
+  (`UVCIOC_CTRL_QUERY`) for vendor controls; on Windows, Media Foundation and Kernel Streaming
+  (`IKsControl`). No extra drivers, admin rights or network access.
+- **Interfaces:** written in Rust, usable through a C interface and from Python (PyO3), plus a
+  command-line tool and a small desktop app that reuses this prototype's web interface and restores
+  profiles when a camera is plugged in.
+- **Adding cameras:** known commands imported from projects such as cameractrls and
+  anker-powerconf-c200-linux-tools where their licenses allow, a tool that turns USB captures of
+  vendor software into draft device files, and a test setup that replays recorded device answers, so
+  contributions can be checked without the camera.
+
+The [C200 vs. C310 experiment](#experiments) shows why the descriptions have to be per model: both
+cameras use the same extension-unit GUID and the same field-of-view payload layout, but the C200's
+payloads are 60 bytes long and the C310's 7, and the Linux driver rejects a request with the wrong
+length. Recognizing a camera by its GUID alone is not enough.
 
 ## Built on anker-powerconf-c200-linux-tools
 
@@ -97,6 +124,8 @@ sudo apt install build-essential python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-w
 
    The menu entry runs `c200-ui`, so `~/.local/bin` must be on your `PATH` (it is by default on Debian and Ubuntu).
 
+The unit tests need no camera: `python3 -m unittest`
+
 ## Optional: background effects (experimental)
 
 The panel also has an experimental **Background** card: blur, replace or remove the background,
@@ -116,22 +145,33 @@ Neither is included in this repository. Without them the card explains what is m
 ### C200 vs. AnkerWork C310
 
 [cameractrls](https://github.com/soyersoyer/cameractrls) (LGPL-3.0-or-later) supports the AnkerWork C310
-(`291a:3367`) through a UVC extension unit. Read-only tests (GET requests only) on a C200 with firmware 1.05:
+(`291a:3367`) through a UVC extension unit. The C200 side was measured with
+[`tools/xu_probe.py`](tools/xu_probe.py), which only sends GET_INFO, GET_LEN and GET_CUR, never SET_CUR.
+Its [raw output for a C200 with firmware 1.05](docs/experiments/xu-probe-c200-fw1.05-2026-11-29.txt)
+notes the date, kernel and distribution. To repeat it:
+
+```bash
+python3 tools/xu_probe.py --device /dev/video0 --try-length 7
+```
 
 | | AnkerWork C310 (cameractrls) | PowerConf C200 (measured) |
 | --- | --- | --- |
 | Extension unit GUID | `41769ea2-04de-e347-8b2b-f4341aff003b` | identical (unit ID 6) |
-| Field of view | selector `0x10`, 7 bytes; 78° = `00 01 4e 00 00 00 00` | selector `0x10`, **60 bytes**; at 78° GET_CUR returns `00 01 4e 00 00 00 00` + 53 zero bytes |
+| Field of view | selector `0x10`, 7 bytes; 78° = `00 01 4e 00 00 00 00` | selector `0x10`, **60 bytes**; at 78° the value `4e` is at byte 2, as on the C310 |
 | Mirror / HDR | `0x11` / `0x13`, 1 byte | `0x11` / `0x13`, 60 bytes |
 | Face focus (`0x1b`) | yes | not advertised |
 
-**Same GUID and payload format, different length.** The `uvcvideo` driver rejects a query whose size
-doesn't match GET_LEN (`ENOBUFS`), so cameractrls' C310 code can't drive a C200 as-is. A shared library
-has to read GET_LEN, or a device database has to store the length per model.
+**Same GUID and payload layout, different length.** The `uvcvideo` driver rejects a query whose size
+doesn't match GET_LEN (`ENOBUFS`, the `--try-length 7` lines in the raw output), so cameractrls' C310
+code can't drive a C200 as-is. A shared library has to read GET_LEN, or a device database has to store
+the length per model.
 
 Open questions: cameractrls labels the C310's FoV values the other way round (`0x41` = 95°) from the
-C200's CLI (65 = narrow); what selectors `0x0d`, `0x0f` and `0x16` do; and whether the C200 supports
-the C310's auto-framing mode.
+C200's CLI (65 = narrow); byte 1 of the C200's FoV value read `01` on 24 Nov 2026 but `00` in the raw
+output, with the same field of view; what selectors `0x0d`, `0x0f` and `0x16` do (all three read `01`);
+and whether the C200 supports the C310's auto-framing mode.
+
+<!-- Room for a short paragraph about how the prototype was built (to be written by the author). -->
 
 ## Made with AI assistance
 

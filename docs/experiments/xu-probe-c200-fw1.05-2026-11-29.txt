@@ -1,0 +1,89 @@
+# xu_probe.py: read-only UVC extension-unit probe (GET_INFO, GET_LEN, GET_CUR only)
+date:     2026-11-29 19:58 UTC
+kernel:   Linux 7.0.0-43-generic
+distro:   Zorin OS 18.1
+command:  xu_probe.py --device /dev/video0 --try-length 7
+device:   /dev/video0
+usb:      291a:3369, firmware (bcdDevice) 1.05, "Anker PowerConf C200" / "Anker PowerConf C200"
+
+extension unit 6
+  guid:      41769ea2-04de-e347-8b2b-f4341aff003b
+  raw guid:  a2 9e 76 41 de 04 47 e3 8b 2b f4 34 1a ff 00 3b
+  sources:   2
+  controls:  bNumControls 15, bmControls 00 f8 27 -> selectors 0x0c 0x0d 0x0e 0x0f 0x10 0x11 0x12 0x13 0x16
+
+  selector 0x0c
+    GET_INFO  failed: ENOENT
+
+  selector 0x0d
+    GET_INFO  0x03 (GET, SET)
+    GET_LEN   60
+    GET_CUR   60 bytes:
+              01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00
+    GET_CUR with a 7-byte buffer: ENOBUFS
+
+  selector 0x0e
+    GET_INFO  failed: ENOENT
+
+  selector 0x0f
+    GET_INFO  0x03 (GET, SET)
+    GET_LEN   60
+    GET_CUR   60 bytes:
+              01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00
+    GET_CUR with a 7-byte buffer: ENOBUFS
+
+  selector 0x10
+    GET_INFO  0x03 (GET, SET)
+    GET_LEN   60
+    GET_CUR   60 bytes:
+              00 00 4e 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00
+    GET_CUR with a 7-byte buffer: ENOBUFS
+
+  selector 0x11
+    GET_INFO  0x03 (GET, SET)
+    GET_LEN   60
+    GET_CUR   60 bytes:
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00
+    GET_CUR with a 7-byte buffer: ENOBUFS
+
+  selector 0x12
+    GET_INFO  0x03 (GET, SET)
+    GET_LEN   60
+    GET_CUR   60 bytes:
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00
+    GET_CUR with a 7-byte buffer: ENOBUFS
+
+  selector 0x13
+    GET_INFO  0x03 (GET, SET)
+    GET_LEN   60
+    GET_CUR   60 bytes:
+              01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00
+    GET_CUR with a 7-byte buffer: ENOBUFS
+
+  selector 0x16
+    GET_INFO  0x03 (GET, SET)
+    GET_LEN   60
+    GET_CUR   60 bytes:
+              01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+              00 00 00 00 00 00 00 00 00 00 00 00
+    GET_CUR with a 7-byte buffer: ENOBUFS
