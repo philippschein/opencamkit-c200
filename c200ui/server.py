@@ -113,7 +113,9 @@ class RequestHandler(BaseHTTPRequestHandler):
         expected_type = "application/octet-stream" if upload else "application/json"
         if not (self._host_allowed() and self._origin_allowed() and self._content_type() == expected_type):
             return self._send_json(403, {"error": "forbidden"})
-        length = int(self.headers.get("Content-Length") or 0)
+        length = self._content_length()
+        if length is None:
+            return self._send_json(400, {"error": "invalid Content-Length"})
         if length > (MAX_UPLOAD if upload else MAX_JSON_BODY):
             return self._send_json(413, {"error": "request too large"})
         body = self.rfile.read(length)
@@ -229,6 +231,14 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def _content_type(self) -> str:
         return self.headers.get("Content-Type", "").split(";")[0].strip()
+
+    def _content_length(self) -> int | None:
+        """The body length, 0 if not given, or None if the header isn't a non-negative number."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return None
+        return length if length >= 0 else None
 
     def _send_web_file(self, path: str):
         with open(path, "rb") as f:
